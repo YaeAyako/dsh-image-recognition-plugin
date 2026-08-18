@@ -1,0 +1,42 @@
+{
+  "name": "dsh-image-recognition",
+  "version": "0.1.0",
+  "description": "识图能力插件：为 DeepSeek Harness 提供 recognize_image 工具，支持 Windows 本地 OCR、图片元数据，以及可选的外部视觉大模型描述（OpenAI 兼容接口）。",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "docs",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "cordis",
+    "plugin",
+    "image-recognition",
+    "ocr",
+    "vision",
+    "识图"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1",
+    "@deepseek-ai/dsh-fs": "^0.1.0-rc.6",
+    "@deepseek-ai/dsh-tools": "^0.1.0-rc.6",
+    "@deepseek-ai/schemastery": "^3.18.1"
+  }
+}
