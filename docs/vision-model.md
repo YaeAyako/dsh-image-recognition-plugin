@@ -1,5 +1,11 @@
 # Configuring an optional vision model
 
+> [!NOTE]
+> **Archived · 2026-10-26.** This document is kept for historical reference.
+> DeepSeek Harness v4.1 has native multimodal (image) input, so the
+> `recognize_image` plugin this page configures is no longer installed. The
+> instructions below no longer apply to a current setup.
+
 `recognize_image` works out of the box with **local Windows OCR** (text
 recognition) and **image metadata**. If you want the tool to also produce a
 **semantic description** of the image (what objects/scene the image shows), you

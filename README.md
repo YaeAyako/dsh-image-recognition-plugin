@@ -1,5 +1,16 @@
 # dsh-image-recognition
 
+> [!WARNING]
+> **Archived · 2026-10-26 — no longer maintained.**
+>
+> DeepSeek Harness now runs on the **v4.1 model with native multimodal input**:
+> the agent can read and understand images directly, so a separate OCR/vision
+> plugin is redundant. This plugin has been **uninstalled** from the local DSH
+> profiles (`desktop` and `web`) and its module-mirror junction was removed.
+> The source is kept here for historical reference only.
+>
+> Upstream repository: [YaeAyako/dsh-image-recognition-plugin](https://github.com/YaeAyako/dsh-image-recognition-plugin)
+
 > Image recognition plugin for **DeepSeek Harness** — gives the agent a
 > `recognize_image` tool that extracts text and metadata from images with local
 > Windows OCR, and can optionally produce a semantic description via any
@@ -7,7 +18,53 @@
 
 [简体中文](./README.zh-CN.md) · [Changelog](./CHANGELOG.md) · [License](./LICENSE)
 
-## Features
+## Why it was archived
+
+- **DeepSeek Harness v4.1** ships **native multimodal (image) input**. The agent
+  can "see" images directly through the model, so the plugin's reason to exist —
+  turning images into text for a text-only model — disappeared.
+- The tool also duplicated capability with the built-in `read_image` tool once
+  the running model route accepts images.
+- Archived on **2026-10-26**. No further features or fixes will be made here;
+  the copy that remains is a historical snapshot (v0.1.0 + the "fix some bugs"
+  commit).
+
+## Archive status
+
+| Item | State |
+| --- | --- |
+| `recognize_image` tool | Removed (plugin unmounted) |
+| `~/.dsh/profiles/desktop/cordis.patch.yml` | `image-recognition` row removed |
+| `~/.dsh/profiles/web/cordis.patch.yml` | `image-recognition` row removed |
+| `~/.dsh/profiles/node_modules/dsh-image-recognition` | junction deleted |
+| Source location | `archive/dsh-image-recognition/` |
+| Upstream repo | <https://github.com/YaeAyako/dsh-image-recognition-plugin> |
+
+> If a running DSH instance still lists `recognize_image` in the current
+> session, refresh the page or restart the app: the configuration and module
+> link are already gone, so the next start will not load the plugin.
+
+### Restoring (optional)
+
+Only if you deliberately need the old text-extraction behaviour:
+
+1. Create the module-mirror junction again:
+   ```powershell
+   New-Item -ItemType Junction `
+     -Path "$env:USERPROFILE\.dsh\profiles\node_modules\dsh-image-recognition" `
+     -Target "<abs-path-to>\archive\dsh-image-recognition"
+   ```
+2. Re-add the row to the profile patch (`~/.dsh/profiles/<profile>/cordis.patch.yml`):
+   ```yaml
+   - insert:
+       - id: image-recognition
+         name: dsh-image-recognition
+         config:
+           ocrLanguage: auto
+   ```
+3. Refresh the GUI (or restart the app) and confirm via the plugin inventory RPC.
+
+## Features (historical)
 
 - **Local Windows OCR** — extracts visible text from images using the built-in
   WinRT `Windows.Media.Ocr` engine (via Windows PowerShell 5.1), with automatic
@@ -18,91 +75,48 @@
   description or an answer to a prompt.
 - **Sandbox-aware** — resolves files through the harness `ctx.fs` service,
   honoring the session working directory, read caps, and observation events.
-- **Hot-reloadable** — mounts through the profile patch layer with HMR; no
-  restart required.
+- **Hot-reloadable** — mounted through the profile patch layer with HMR.
 
-## Requirements
+## Requirements (historical)
 
 - Windows 10/11 with a Windows OCR language pack (Chinese OCR ships with
-  `zh-Hans-CN` on zh-CN systems; other languages follow user profile settings).
-- Windows PowerShell 5.1 (`C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe`).
+  `zh-Hans-CN` on zh-CN systems).
+- Windows PowerShell 5.1.
 - Node.js >= 22 (for tests).
-- A running DeepSeek Harness `web` profile.
+- A running DeepSeek Harness profile.
 
-## Installation
+## Installation (historical)
 
-1. Put the plugin source anywhere, e.g. `plugins/dsh-image-recognition/`
-   (the in-package `node_modules/@deepseek-ai/*` junctions resolve the harness
-   peer dependencies; on a fresh clone, run `pnpm install` instead).
-2. Make the package resolvable by the profile loader — add a junction in the
-   profile module mirror:
+The plugin was installed without a registry: the source lived in
+`plugins/dsh-image-recognition/`, a junction in
+`~/.dsh/profiles/node_modules/` made the package name resolvable, and a row in
+the profile's `cordis.patch.yml` mounted it via HMR.
 
-   ```powershell
-   New-Item -ItemType Junction `
-     -Path "$env:USERPROFILE\.dsh\profiles\node_modules\dsh-image-recognition" `
-     -Target "<abs-path-to-plugin>"
-   ```
-
-3. Mount it via the profile patch layer (HMR applies it live):
-
-   ```yaml
-   # ~/.dsh/profiles/web/cordis.patch.yml
-   - insert:
-       - id: image-recognition
-         name: dsh-image-recognition
-         config:
-           ocrLanguage: auto
-   ```
-
-Verify the plugin is active through the plugin inventory RPC:
-
-```powershell
-$body = @{ type = "client-request"; rpcId = [guid]::NewGuid().ToString();
-           method = "pluginInventory/list"; payload = @{ args = @{} } } |
-        ConvertTo-Json -Depth 6
-Invoke-RestMethod -Uri "http://127.0.0.1:3080/api/pluginInventory/list" `
-  -Method Post -ContentType "application/json" -Body $body
-# -> include:image-recognition / moduleName: dsh-image-recognition / fiberPhase: active
+```yaml
+# ~/.dsh/profiles/web/cordis.patch.yml
+- insert:
+    - id: image-recognition
+      name: dsh-image-recognition
+      config:
+        ocrLanguage: auto
 ```
 
-## Usage
-
-The agent can call the tool on any image path (PNG/JPEG/WebP/GIF/BMP):
+## Usage (historical)
 
 ```
 recognize_image(image_path, prompt?)
 ```
 
-- `image_path` — path to the image, resolved by the filesystem backend
-  (relative paths use the session working directory).
-- `prompt` — optional question/instruction for the vision model; defaults to
-  describing the image in detail including visible text.
+- `image_path` — path to the image (PNG/JPEG/WebP/GIF/BMP), resolved by the
+  filesystem backend.
+- `prompt` — optional question/instruction for the vision model.
 
-The result envelope includes `<size>`, `<ocr-language>`, `<ocr-text>`,
-and — when a vision model is configured — `<vision-description>`.
+Result envelope: `<size>`, `<ocr-language>`, `<ocr-text>`, and — when a vision
+model was configured — `<vision-description>`.
 
-### Example
+## Optional vision model (historical)
 
-```
-recognize_image({ image_path: "screenshots/error.png" })
-```
-
-```
-<path>C:\...\screenshots\error.png</path>
-<type>image</type>
-<size>1920x1080 px, image/png, 482031 bytes</size>
-<ocr-language>zh-Hans-CN</ocr-language>
-<ocr-text>
-应用程序错误
-无法启动服务：端口 3080 已被占用
-</ocr-text>
-```
-
-## Optional vision model
-
-See [docs/vision-model.md](./docs/vision-model.md) for the full configuration
-guide. In short, add `visionBaseUrl`, `visionApiKeyEnv`, and `visionModel` to
-the plugin config:
+See [docs/vision-model.md](./docs/vision-model.md).
 
 ```yaml
 config:
@@ -117,9 +131,6 @@ config:
 ```powershell
 node --test test/
 ```
-
-The suite covers the plugin shape, tool registration, and the full execute
-pipeline (fs resolution → temp file → Windows OCR → result → render).
 
 ## Project layout
 
